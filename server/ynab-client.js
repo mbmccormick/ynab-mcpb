@@ -103,19 +103,21 @@ export class YnabClient {
   }
 
   // ============================================================
-  // Budgets
+  // Budgets (the YNAB API calls them plans)
   // ============================================================
 
   async getBudgets() {
-    return await this.request('GET', '/budgets');
+    const { plans, default_plan } = await this.request('GET', '/plans');
+    return { budgets: plans, default_budget: default_plan };
   }
 
   async getBudget(budgetId) {
-    return await this.request('GET', `/budgets/${budgetId}`);
+    const { plan, server_knowledge } = await this.request('GET', `/plans/${budgetId}`);
+    return { budget: plan, server_knowledge };
   }
 
   async getBudgetSettings(budgetId) {
-    return await this.request('GET', `/budgets/${budgetId}/settings`);
+    return await this.request('GET', `/plans/${budgetId}/settings`);
   }
 
   // ============================================================
@@ -123,15 +125,15 @@ export class YnabClient {
   // ============================================================
 
   async getAccounts(budgetId) {
-    return await this.request('GET', `/budgets/${budgetId}/accounts`);
+    return await this.request('GET', `/plans/${budgetId}/accounts`);
   }
 
   async getAccount(budgetId, accountId) {
-    return await this.request('GET', `/budgets/${budgetId}/accounts/${accountId}`);
+    return await this.request('GET', `/plans/${budgetId}/accounts/${accountId}`);
   }
 
   async createAccount(budgetId, accountData) {
-    return await this.request('POST', `/budgets/${budgetId}/accounts`, { account: accountData });
+    return await this.request('POST', `/plans/${budgetId}/accounts`, { account: accountData });
   }
 
   // ============================================================
@@ -139,19 +141,19 @@ export class YnabClient {
   // ============================================================
 
   async getCategories(budgetId) {
-    return await this.request('GET', `/budgets/${budgetId}/categories`);
+    return await this.request('GET', `/plans/${budgetId}/categories`);
   }
 
   async getCategory(budgetId, categoryId) {
-    return await this.request('GET', `/budgets/${budgetId}/categories/${categoryId}`);
+    return await this.request('GET', `/plans/${budgetId}/categories/${categoryId}`);
   }
 
   async getCategoryForMonth(budgetId, month, categoryId) {
-    return await this.request('GET', `/budgets/${budgetId}/months/${month}/categories/${categoryId}`);
+    return await this.request('GET', `/plans/${budgetId}/months/${month}/categories/${categoryId}`);
   }
 
   async updateCategoryForMonth(budgetId, month, categoryId, categoryData) {
-    return await this.request('PATCH', `/budgets/${budgetId}/months/${month}/categories/${categoryId}`, { category: categoryData });
+    return await this.request('PATCH', `/plans/${budgetId}/months/${month}/categories/${categoryId}`, { category: categoryData });
   }
 
   // ============================================================
@@ -164,13 +166,13 @@ export class YnabClient {
     if (params.type) queryParams.append('type', params.type);
 
     const query = queryParams.toString();
-    const endpoint = `/budgets/${budgetId}/transactions${query ? '?' + query : ''}`;
+    const endpoint = `/plans/${budgetId}/transactions${query ? '?' + query : ''}`;
 
     return await this.request('GET', endpoint);
   }
 
   async getTransaction(budgetId, transactionId) {
-    return await this.request('GET', `/budgets/${budgetId}/transactions/${transactionId}`);
+    return await this.request('GET', `/plans/${budgetId}/transactions/${transactionId}`);
   }
 
   async getTransactionsByAccount(budgetId, accountId, params = {}) {
@@ -178,7 +180,7 @@ export class YnabClient {
     if (params.since_date) queryParams.append('since_date', params.since_date);
 
     const query = queryParams.toString();
-    const endpoint = `/budgets/${budgetId}/accounts/${accountId}/transactions${query ? '?' + query : ''}`;
+    const endpoint = `/plans/${budgetId}/accounts/${accountId}/transactions${query ? '?' + query : ''}`;
 
     return await this.request('GET', endpoint);
   }
@@ -188,7 +190,7 @@ export class YnabClient {
     if (params.since_date) queryParams.append('since_date', params.since_date);
 
     const query = queryParams.toString();
-    const endpoint = `/budgets/${budgetId}/categories/${categoryId}/transactions${query ? '?' + query : ''}`;
+    const endpoint = `/plans/${budgetId}/categories/${categoryId}/transactions${query ? '?' + query : ''}`;
 
     return await this.request('GET', endpoint);
   }
@@ -198,29 +200,29 @@ export class YnabClient {
     if (params.since_date) queryParams.append('since_date', params.since_date);
 
     const query = queryParams.toString();
-    const endpoint = `/budgets/${budgetId}/payees/${payeeId}/transactions${query ? '?' + query : ''}`;
+    const endpoint = `/plans/${budgetId}/payees/${payeeId}/transactions${query ? '?' + query : ''}`;
 
     return await this.request('GET', endpoint);
   }
 
   async createTransaction(budgetId, transactionData) {
-    return await this.request('POST', `/budgets/${budgetId}/transactions`, { transaction: transactionData });
+    return await this.request('POST', `/plans/${budgetId}/transactions`, { transaction: transactionData });
   }
 
   async createTransactions(budgetId, transactionsData) {
-    return await this.request('POST', `/budgets/${budgetId}/transactions`, { transactions: transactionsData });
+    return await this.request('POST', `/plans/${budgetId}/transactions`, { transactions: transactionsData });
   }
 
   async updateTransaction(budgetId, transactionId, transactionData) {
-    return await this.request('PUT', `/budgets/${budgetId}/transactions/${transactionId}`, { transaction: transactionData });
+    return await this.request('PUT', `/plans/${budgetId}/transactions/${transactionId}`, { transaction: transactionData });
   }
 
   async updateTransactions(budgetId, transactionsData) {
-    return await this.request('PATCH', `/budgets/${budgetId}/transactions`, { transactions: transactionsData });
+    return await this.request('PATCH', `/plans/${budgetId}/transactions`, { transactions: transactionsData });
   }
 
   async deleteTransaction(budgetId, transactionId) {
-    return await this.request('DELETE', `/budgets/${budgetId}/transactions/${transactionId}`);
+    return await this.request('DELETE', `/plans/${budgetId}/transactions/${transactionId}`);
   }
 
   // ============================================================
@@ -228,11 +230,23 @@ export class YnabClient {
   // ============================================================
 
   async getScheduledTransactions(budgetId) {
-    return await this.request('GET', `/budgets/${budgetId}/scheduled_transactions`);
+    return await this.request('GET', `/plans/${budgetId}/scheduled_transactions`);
   }
 
   async getScheduledTransaction(budgetId, scheduledTransactionId) {
-    return await this.request('GET', `/budgets/${budgetId}/scheduled_transactions/${scheduledTransactionId}`);
+    return await this.request('GET', `/plans/${budgetId}/scheduled_transactions/${scheduledTransactionId}`);
+  }
+
+  async createScheduledTransaction(budgetId, scheduledTransactionData) {
+    return await this.request('POST', `/plans/${budgetId}/scheduled_transactions`, { scheduled_transaction: scheduledTransactionData });
+  }
+
+  async updateScheduledTransaction(budgetId, scheduledTransactionId, scheduledTransactionData) {
+    return await this.request('PUT', `/plans/${budgetId}/scheduled_transactions/${scheduledTransactionId}`, { scheduled_transaction: scheduledTransactionData });
+  }
+
+  async deleteScheduledTransaction(budgetId, scheduledTransactionId) {
+    return await this.request('DELETE', `/plans/${budgetId}/scheduled_transactions/${scheduledTransactionId}`);
   }
 
   // ============================================================
@@ -240,11 +254,11 @@ export class YnabClient {
   // ============================================================
 
   async getPayees(budgetId) {
-    return await this.request('GET', `/budgets/${budgetId}/payees`);
+    return await this.request('GET', `/plans/${budgetId}/payees`);
   }
 
   async getPayee(budgetId, payeeId) {
-    return await this.request('GET', `/budgets/${budgetId}/payees/${payeeId}`);
+    return await this.request('GET', `/plans/${budgetId}/payees/${payeeId}`);
   }
 
   // ============================================================
@@ -252,10 +266,10 @@ export class YnabClient {
   // ============================================================
 
   async getMonths(budgetId) {
-    return await this.request('GET', `/budgets/${budgetId}/months`);
+    return await this.request('GET', `/plans/${budgetId}/months`);
   }
 
   async getMonth(budgetId, month) {
-    return await this.request('GET', `/budgets/${budgetId}/months/${month}`);
+    return await this.request('GET', `/plans/${budgetId}/months/${month}`);
   }
 }
