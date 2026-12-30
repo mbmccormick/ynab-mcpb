@@ -34,6 +34,7 @@ YNAB REST API
 3. **Modular Architecture**: Clear separation of concerns across files:
    - `index.js`: MCP protocol handling and routing
    - `ynab-client.js`: API communication
+   - `scheduled-transaction-deletion.js`: Confirmed deletes for scheduled transactions
    - `tool-definitions.js`: Tool schemas
    - `response-formatter.js`: Data optimization
    - `utils.js`: Shared utilities

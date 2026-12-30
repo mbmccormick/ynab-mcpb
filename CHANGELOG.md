@@ -12,6 +12,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `update_scheduled_transaction` tool for updating scheduled transactions; unspecified fields keep their current values
 - `delete_scheduled_transaction` tool for deleting scheduled transactions (marked with `destructiveHint`)
 
+### Fixed
+- `delete_scheduled_transaction` confirms the scheduled transaction is gone, retries when YNAB reports a delete it didn't save, and returns an error if it still exists
+
 ## [1.1.2] - 2025-01-05
 
 ### Fixed

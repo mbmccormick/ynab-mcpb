@@ -17,6 +17,7 @@ import {
 
 import { TOOL_DEFINITIONS } from "./tool-definitions.js";
 import { YnabClient } from "./ynab-client.js";
+import { deleteScheduledTransaction } from "./scheduled-transaction-deletion.js";
 import { YnabLogger, ParameterProcessor } from "./utils.js";
 import { SERVER_CONFIG } from "./server-config.js";
 import {
@@ -313,7 +314,8 @@ class YnabServer {
         }
 
       case "delete_scheduled_transaction":
-        return await client.deleteScheduledTransaction(
+        return await deleteScheduledTransaction(
+          client,
           args.budget_id,
           args.scheduled_transaction_id
         );
