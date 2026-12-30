@@ -179,7 +179,7 @@ class YnabServer {
 2. **Add API method** in `server/ynab-client.js`:
 ```javascript
 async newApiMethod(budgetId, params = {}) {
-  return await this.request('GET', `/budgets/${budgetId}/endpoint`, params);
+  return await this.request('GET', `/plans/${budgetId}/endpoint`, params);
 }
 ```
 
