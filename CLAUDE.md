@@ -34,6 +34,7 @@ YNAB REST API
 3. **Modular Architecture**: Clear separation of concerns across files:
    - `index.js`: MCP protocol handling and routing
    - `ynab-client.js`: API communication
+   - `scheduled-transaction-deletion.js`: Confirmed deletes for scheduled transactions
    - `tool-definitions.js`: Tool schemas
    - `response-formatter.js`: Data optimization
    - `utils.js`: Shared utilities
@@ -52,7 +53,7 @@ ynab-mcpb/
 ├── .mcp.json                  # MCP configuration (local dev only)
 └── server/
     ├── index.js               # Main MCP server (9.5KB)
-    ├── tool-definitions.js    # 24 MCP tool schemas (15KB)
+    ├── tool-definitions.js    # 27 MCP tool schemas (18KB)
     ├── ynab-client.js         # YNAB API client (8.4KB)
     ├── response-formatter.js  # Response optimization (7.3KB)
     ├── server-config.js       # Configuration constants (0.5KB)
